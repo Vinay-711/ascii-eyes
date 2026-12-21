@@ -1,5 +1,7 @@
 # ASCII Eyes
 
+**[Watch the live animation](https://vinay-711.github.io/ascii-eyes/)**
+
 A project by [Vinay-711](https://github.com/Vinay-711).
 
 Two eyes emerge from a field of punctuation. Over three seconds, the outlines fill with letters and symbols, then the gaze shifts in a continuous loop.
