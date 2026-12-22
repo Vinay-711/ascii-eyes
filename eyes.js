@@ -239,6 +239,46 @@ function initPlayer(){
   start=performance.now()
   requestAnimationFrame(tick)
 }
+// Apply the laptop cut's blink once to the looping brightness frames.
+// Each contour point is [x, upper lid y, lower lid y] in portrait pixels.
+function applyBlink(){
+  const contours=[
+  [[89,342,342],[112,320,357],[136,299,370],[160,285,376],[185,279,379],[210,276,378],[237,279,376],[265,290,371],[291,307,365],[316,333,359],[340,355,355]],
+  [[589,333,333],[607,301,329],[626,278,331],[647,261,334],[670,250,334],[692,245,332],[715,240,328],[736,240,318],[754,245,302],[768,254,281],[780,265,265]]]
+  for(let f=249;f<260;f++){
+   const t=f-intro,a=2*Math.PI*t/period,offset=t*size
+   const original=film.slice(offset,offset+size)
+   const zoom=1-.036*(1-Math.cos(2*a))-.014*(1-Math.cos(a))
+   const center=289+5*Math.sin(2*a)
+   for(let i=0;i<columns;i++){
+     const x=416+10*Math.sin(a)+3*Math.sin(3*a)+(i-119.5)*3.25*zoom
+     const side=+(x>440),points=contours[side]
+     if(x<points[0][0]||x>points.at(-1)[0])continue
+     let k=0
+     while(x>points[k+1][0]) k++
+     const p=points[k],q=points[k+1],u=(x-p[0])/(q[0]-p[0])
+     const top=p[1]+u*(q[1]-p[1]),bot=p[2]+u*(q[2]-p[2])
+     const time=f-side*.23
+     const blink=ease((time-248)/4.3)*ease((260-time)/6.2)
+     const upper=top+.855*(bot-top)*blink,lower=bot-.145*(bot-top)*blink
+     const read=y=>original[Math.round(37.5+(y-center)/(5.65*zoom))*columns+i]
+     const skin=.6*read(top-13)+.4*read(bot+13)
+     for(let j=0;j<rows;j++){
+       const y=center+(j-37.5)*5.65*zoom
+       if(y<top-16||y>bot+9)continue
+       const idx=j*columns+i,src=original[idx]
+       const fade=ease((y-top+16)/13)*ease((bot+9-y)/10)*ease((bot-top)/21)*ease(blink*5)
+       const cover=ease((upper-y+4)/8)
+       let value=src+(skin*(.94+.06*Math.cos((y-top)*.052))-src)*cover
+       value+=(read(bot+6)-value)*ease((y-lower+4)/8)
+       value*=1-.91*Math.exp(-(((y-upper)/8.5)**2))
+       film[offset+idx]=Math.round(src+fade*(value-src))
+     }
+   }
+  }
+}
+
+applyBlink()
 layout()
 if(location.search==='?render'){
   vertical=true
