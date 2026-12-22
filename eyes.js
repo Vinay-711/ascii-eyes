@@ -158,7 +158,7 @@ function showControls(){
   controls.hidden=false
   if(!paused && (!vertical || nativeFull() || focusMode)){
     hideTimer=setTimeout(()=>{
-      if(!controls.querySelector(':focus-visible')) controls.hidden=true
+      if(!controls.querySelector(':focus-visible') && !mouseOverControls) controls.hidden=true
     },3200)
   }
 }
@@ -191,7 +191,18 @@ async function fullscreen(){
   }
   syncScreen()
 }
+let mouseOverControls=false
 function initPlayer(){
+  controls.addEventListener('pointerenter',e=>{
+    mouseOverControls=e.pointerType==='mouse'
+  })
+  controls.addEventListener('pointerleave',()=>{
+    if(mouseOverControls && !controls.hidden) showControls()
+    mouseOverControls=false
+  })
+  addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse') showControls()
+  })
   toggle.onclick=()=>playback()
   document.querySelector('#restart').onclick=()=>playback(true)
   expand.onclick=fullscreen
