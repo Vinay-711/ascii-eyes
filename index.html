@@ -1,11 +1,31 @@
 <!doctype html>
+<html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ASCII Eyes · Space pauses · R restarts · F fullscreen · V vertical · C clean</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>ASCII Eyes</title>
 <style>
-body{background:black;margin:0;display:grid;height:100dvh;place-items:center;overflow:hidden;cursor:none}
-canvas{max-width:100vw;max-height:100dvh}
+body{background:black;margin:0;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden;cursor:none}
+canvas{display:block;max-width:100vw;max-height:100vh;max-height:100dvh;touch-action:manipulation}
+nav{display:none;position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));padding:5px;gap:3px;border:1px solid #ffffff35;border-radius:22px;background:#15161bf5;box-shadow:0 6px 24px #0008;cursor:auto}
+@media(pointer:coarse),(any-pointer:coarse),(max-width:800px){nav{display:flex}}
+nav[hidden]{display:none}
+button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;background:transparent;color:#fafafa;font:500 12px system-ui;width:min(27vw,96px);height:58px;border:0;border-radius:17px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:first-child{background:#f3f4fa;color:#101116}
+button:active{background:#a5b4fc;color:black}
+button:focus-visible{outline:3px solid #93c5fd}
+svg{height:21px;width:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(orientation:landscape) and (max-height:560px){
+ nav{bottom:calc(6px + env(safe-area-inset-bottom))}
+ button{height:44px;flex-direction:row;width:min(28vw,110px);gap:7px}
+}
 </style>
 <canvas aria-label="Moving eyes drawn with ASCII characters"></canvas>
+<nav aria-label="Animation controls" hidden>
+<button id="toggle"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg><span>Pause</span></button>
+<button id="restart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Restart</button>
+<button id="expand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg><span>Fullscreen</span></button>
+</nav>
 <script src="frames.js"></script>
 <script src="eyes.js"></script>
+</html>

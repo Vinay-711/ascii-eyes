@@ -8,6 +8,12 @@ Two eyes emerge from a field of punctuation. Over three seconds, the outlines fi
 
 ![ASCII portrait in the desktop player](preview.png)
 
+## Touch controls
+
+Tap **Pause** or **Play** to hold or resume the current frame. **Restart** replays the reveal. Rotate your phone to switch layouts without losing your place.
+
+Tap **Fullscreen** to expand the player. If your browser restricts fullscreen, **Focus** hides the controls within the page. Tap the animation to hide or restore the controls. They also hide after a few seconds of playback in landscape or fullscreen.
+
 ## Play offline
 
 Download the ZIP from the **Code** menu, extract it, and open **index.html** in Chrome. The demo includes the processed frames and runs without a server or package installation.

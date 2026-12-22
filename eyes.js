@@ -147,23 +147,93 @@ function tick(now){
   if(!paused && f!==last) draw(last=f)
   requestAnimationFrame(tick)
 }
-addEventListener('keydown',e=>{
-  if(e.repeat)return
-  switch(e.key.toLowerCase()){
-    case ' ': paused=!paused; start=performance.now()-last/.03;break
-    case 'r': start=performance.now();paused=false;break
-    case 'v': vertical=!vertical;layout();break
-    case 'c': clean=!clean;break
-    case 'f': document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();break
+const controls=document.querySelector('nav')
+const toggle=document.querySelector('#toggle')
+const expand=document.querySelector('#expand')
+const root=document.documentElement
+let hideTimer,focusMode=false
+const nativeFull=()=>document.fullscreenElement||document.webkitFullscreenElement
+function showControls(){
+  clearTimeout(hideTimer)
+  controls.hidden=false
+  if(!paused && (!vertical || nativeFull() || focusMode)){
+    hideTimer=setTimeout(()=>{
+      if(!controls.querySelector(':focus-visible')) controls.hidden=true
+    },3200)
   }
-  draw(Math.max(0,last))
-})
+}
+function playback(reset=false){
+  if(reset) draw(last=0)
+  paused=reset?false:!paused
+  start=performance.now()-Math.max(0,last)/.03
+  toggle.querySelector('span').textContent=paused?'Play':'Pause'
+  toggle.querySelector('path').setAttribute('d',paused?'M7 5L18 12L7 19Z':'M8 5v14M16 5v14')
+  toggle.querySelector('path').setAttribute('stroke-width',paused?2:4)
+  showControls()
+}
+function syncScreen(){
+  const full=nativeFull()||focusMode
+  expand.querySelector('span').textContent=full?'Exit':canExpand?'Fullscreen':'Focus'
+  expand.querySelector('path').setAttribute('d',full?
+    'M4 9h5V4m6 0v5h5m0 6h-5v5M9 20v-5H4':
+    'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5')
+  if(focusMode) controls.hidden=true
+  else showControls()
+}
+let canExpand=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)
+async function fullscreen(){
+  try{
+    if(nativeFull()) await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+    else if(canExpand) await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
+    else focusMode=!focusMode
+  }catch{
+    if(!nativeFull()){canExpand=false;focusMode=true}
+  }
+  syncScreen()
+}
+function initPlayer(){
+  toggle.onclick=()=>playback()
+  document.querySelector('#restart').onclick=()=>playback(true)
+  expand.onclick=fullscreen
+  screenCanvas.onclick=()=>{
+    if(controls.hidden) showControls()
+    else controls.hidden=true
+  }
+  for(const event of ['fullscreenchange','webkitfullscreenchange']) document.addEventListener(event,syncScreen)
+  let portrait=innerHeight>innerWidth
+  addEventListener('resize',()=>{
+    if(portrait===(innerHeight>innerWidth)) return
+    vertical=portrait=innerHeight>innerWidth
+    layout()
+    draw(Math.max(0,last))
+    syncScreen()
+  })
+  addEventListener('keydown',e=>{
+    if(e.repeat||e.altKey||e.metaKey||e.ctrlKey)return
+    switch(e.key.toLowerCase()){
+      case ' ':
+        if(e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible'))return
+        e.preventDefault()
+        playback()
+        break
+      case 'r': playback(true);break
+      case 'v': vertical=!vertical;layout();draw(Math.max(0,last));showControls();break
+      case 'c': clean=!clean;draw(Math.max(0,last));break
+      case 'f': fullscreen();break
+      case 'escape': focusMode=false;syncScreen();break
+      case 'tab': showControls();break
+    }
+  })
+  syncScreen()
+  start=performance.now()
+  requestAnimationFrame(tick)
+}
 layout()
 if(location.search==='?render'){
   vertical=true
   layout()
   exportFrames()
-}else requestAnimationFrame(tick)
+}else initPlayer()
 async function exportFrames(){
   for(let f=0;f<intro+period;f++){
     draw(f)
